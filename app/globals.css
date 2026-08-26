@@ -59,10 +59,71 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  background-image:
-    radial-gradient(circle at 15% 10%, rgba(20, 107, 99, 0.05), transparent 45%),
-    radial-gradient(circle at 85% 0%, rgba(255, 221, 60, 0.06), transparent 40%);
-  background-attachment: fixed;
+  position: relative;
+}
+
+/* ---------------------------------------------------------------
+   Aurora accent — a slow-drifting wash of the brand colors behind
+   the page content. Same palette as the rest of the site (teal /
+   coral / highlighter), just in motion. Low opacity keeps it a
+   background accent rather than a distraction from the text.
+
+   Usage: put <div className="bg-aurora" aria-hidden="true" /> as the
+   FIRST child inside <body>, before {children}, in layout.tsx.
+   It's fixed + behind everything (z-index: -1), so it doesn't
+   affect layout or scroll.
+   --------------------------------------------------------------- */
+.bg-aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bg-aurora::before,
+.bg-aurora::after {
+  content: "";
+  position: absolute;
+  width: 60vw;
+  height: 60vw;
+  min-width: 480px;
+  min-height: 480px;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.16;
+  will-change: transform;
+}
+
+.bg-aurora::before {
+  top: -10%;
+  left: -10%;
+  background: radial-gradient(circle, var(--teal), transparent 70%);
+  animation: aurora-drift-a 26s ease-in-out infinite;
+}
+
+.bg-aurora::after {
+  bottom: -15%;
+  right: -10%;
+  background: radial-gradient(circle, var(--highlighter), transparent 70%);
+  animation: aurora-drift-b 22s ease-in-out infinite;
+}
+
+@keyframes aurora-drift-a {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(8vw, 6vh) scale(1.15); }
+}
+
+@keyframes aurora-drift-b {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-6vw, -8vh) scale(1.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-aurora::before,
+  .bg-aurora::after {
+    animation: none;
+  }
 }
 
 ::selection {
@@ -172,13 +233,22 @@ body {
    --------------------------------------------------------------- */
 .btn-primary {
   background-color: var(--teal);
-  transition: background-color 0.2s ease, transform 0.15s ease;
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgba(20, 107, 99, 0.15), 0 8px 20px -8px rgba(20, 107, 99, 0.55);
+  transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
 }
 .btn-primary:hover:not(:disabled) {
   background-color: #0f524c;
+  box-shadow: 0 1px 2px rgba(20, 107, 99, 0.2), 0 10px 24px -8px rgba(20, 107, 99, 0.65);
 }
 .btn-primary:active:not(:disabled) {
   transform: scale(0.97);
+  box-shadow: 0 1px 2px rgba(20, 107, 99, 0.15), 0 4px 10px -4px rgba(20, 107, 99, 0.5);
+}
+.btn-primary:disabled {
+  background-color: var(--ink-soft);
+  opacity: 0.45;
+  box-shadow: none;
 }
 
 .btn-shimmer {
@@ -211,3 +281,4 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
