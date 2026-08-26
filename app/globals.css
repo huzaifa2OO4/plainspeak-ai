@@ -53,14 +53,16 @@ html {
   color-scheme: light;
 }
 
+/* Subtle paper texture instead of ruled lines — a soft radial glow
+   rather than a lined notepad look, which read as "off" at page scale. */
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   background-image:
-    linear-gradient(var(--rule) 1px, transparent 1px);
-  background-size: 100% 42px;
-  background-attachment: local;
+    radial-gradient(circle at 15% 10%, rgba(20, 107, 99, 0.05), transparent 45%),
+    radial-gradient(circle at 85% 0%, rgba(255, 221, 60, 0.06), transparent 40%);
+  background-attachment: fixed;
 }
 
 ::selection {
@@ -129,6 +131,15 @@ body {
   50% { transform: scale(1.35); }
 }
 
+@keyframes shimmer {
+  0%   { background-position: 150% 0; }
+  100% { background-position: -50% 0; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
 .animate-rise-in {
   animation: rise-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -154,6 +165,42 @@ body {
 
 .caret {
   animation: blink-caret 1s step-end infinite;
+}
+
+/* ---------------------------------------------------------------
+   Primary button + loading state
+   --------------------------------------------------------------- */
+.btn-primary {
+  background-color: var(--teal);
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+.btn-primary:hover:not(:disabled) {
+  background-color: #0f524c;
+}
+.btn-primary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.3) 50%,
+    transparent 80%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
