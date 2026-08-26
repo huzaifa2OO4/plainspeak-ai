@@ -1,26 +1,166 @@
 @import "tailwindcss";
 
+/* ---------------------------------------------------------------
+   PlainSpeak AI — "Editor's Desk" design system
+   Paper, ink, and a highlighter-yellow accent: the palette of
+   someone marking up a dense document and clarifying it by hand.
+   --------------------------------------------------------------- */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #f6f4ee;
+  --paper-raised: #ffffff;
+  --ink: #1c2321;
+  --ink-soft: #4b524f;
+  --rule: #dcd7c9;
+
+  --highlighter: #ffdd3c;
+  --highlighter-soft: #fff3b0;
+  --teal: #146b63;
+  --teal-soft: #e4f1ef;
+  --coral: #c1443a;
+  --coral-soft: #fbe9e7;
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+
+  --shadow-card: 0 1px 2px rgba(28, 35, 33, 0.04), 0 12px 32px -16px rgba(28, 35, 33, 0.18);
 }
 
 @theme inline {
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-rule: var(--rule);
+  --color-highlighter: var(--highlighter);
+  --color-highlighter-soft: var(--highlighter-soft);
+  --color-teal: var(--teal);
+  --color-teal-soft: var(--teal-soft);
+  --color-coral: var(--coral);
+  --color-coral-soft: var(--coral-soft);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-source-serif);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  border-color: var(--rule);
+}
+
+html {
+  color-scheme: light;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  background-image:
+    linear-gradient(var(--rule) 1px, transparent 1px);
+  background-size: 100% 42px;
+  background-attachment: local;
+}
+
+::selection {
+  background: var(--highlighter);
+  color: var(--ink);
+}
+
+/* Visible, deliberate focus ring everywhere */
+:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Custom scrollbar for the "document" feel */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--rule);
+  border-radius: 999px;
+}
+
+/* ---------------------------------------------------------------
+   Signature motion: the highlighter sweep.
+   Used under the "after" example in the hero, and to introduce
+   each result section — a hand marking up the page.
+   --------------------------------------------------------------- */
+@keyframes sweep-in {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes crossfade {
+  0%, 45% { opacity: 1; }
+  50%, 95% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes crossfade-b {
+  0%, 45% { opacity: 0; }
+  50%, 95% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes blink-caret {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes marker-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.35); }
+}
+
+.animate-rise-in {
+  animation: rise-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-in {
+  animation: fade-in 0.5s ease both;
+}
+
+.highlighter-mark {
+  position: relative;
+  display: inline;
+  background-image: linear-gradient(var(--highlighter-soft), var(--highlighter-soft));
+  background-repeat: no-repeat;
+  background-size: 100% 40%;
+  background-position: 0 78%;
+  padding: 0 0.15em;
+}
+
+.sweep-rule {
+  transform-origin: left;
+  animation: sweep-in 0.7s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+.caret {
+  animation: blink-caret 1s step-end infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
