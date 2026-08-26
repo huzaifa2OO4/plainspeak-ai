@@ -32,8 +32,18 @@ export default function Home() {
   };
 
   return (
-    <main className="flex-1 w-full flex flex-col items-center px-6 py-16 sm:py-24">
-      <div className="w-full max-w-2xl">
+    <main className="relative flex-1 w-full flex flex-col items-center px-6 py-16 sm:py-24 overflow-hidden bg-paper">
+      {/* ---------------- Background ---------------- */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 20% 20%, rgba(20,166,150,0.08), transparent 40%), radial-gradient(circle at 80% 0%, rgba(20,166,150,0.05), transparent 35%)',
+        }}
+      />
+
+      <div className="w-full max-w-2xl relative">
 
         {/* ---------------- Heading ---------------- */}
         <div className="text-center mb-10 animate-rise-in">
@@ -45,7 +55,8 @@ export default function Home() {
             PlainSpeak AI
           </h1>
           <p className="text-ink-soft text-base sm:text-lg leading-relaxed max-w-md mx-auto">
-            Paste dense legal or medical text. Get it back in clear, plain English.
+            Turn dense legal, medical, or technical documents into clear,
+            6th-grade-level English — instantly.
           </p>
         </div>
 
@@ -55,18 +66,18 @@ export default function Home() {
           className="animate-rise-in"
           style={{ animationDelay: '0.08s' }}
         >
-          <div className="rounded-2xl bg-paper-raised border border-rule shadow-[var(--shadow-card)] transition-colors focus-within:border-teal overflow-hidden">
+          <div className="rounded-2xl bg-paper-raised border border-rule shadow-[var(--shadow-card)] transition-colors focus-within:border-teal focus-within:shadow-lg overflow-hidden">
             <label htmlFor="docText" className="sr-only">Document text</label>
             <textarea
               id="docText"
               className="w-full p-5 bg-transparent outline-none resize-none text-ink placeholder:text-ink-soft/50 leading-relaxed"
-              rows={6}
+              rows={7}
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="Paste your text here…"
+              placeholder="Paste your legal, medical, or technical text here…"
               aria-invalid={!!error}
             />
-            <div className="flex items-center justify-between px-5 py-3 border-t border-rule">
+            <div className="flex items-center justify-between px-5 py-3 border-t border-rule bg-paper/40">
               <span className="font-mono text-xs text-ink-soft/60">
                 {text.length > 0 ? `${text.length.toLocaleString()} characters` : 'Ready when you are'}
               </span>
@@ -74,7 +85,7 @@ export default function Home() {
                 type="submit"
                 disabled={loading}
                 aria-live="polite"
-                className={`btn-primary relative overflow-hidden inline-flex items-center gap-2 text-paper px-5 py-2.5 rounded-full text-sm font-medium
+                className={`btn-primary relative overflow-hidden inline-flex items-center gap-2 text-paper px-5 py-2.5 rounded-full text-sm font-medium transition-transform active:scale-95
                            disabled:opacity-70 disabled:cursor-not-allowed
                            ${loading ? 'is-loading' : ''}`}
               >
@@ -105,6 +116,36 @@ export default function Home() {
           )}
         </form>
 
+        {/* ---------------- Output ---------------- */}
+        {result && (
+          <section
+            aria-label="Results"
+            className="mt-8 rounded-2xl border border-rule bg-paper-raised p-7 shadow-[var(--shadow-card)] animate-rise-in"
+          >
+            <p className="font-mono text-[11px] uppercase tracking-wide text-teal mb-2">Summary</p>
+            <p className="text-ink leading-relaxed mb-7 text-lg">
+              {result.summary}
+            </p>
+
+            <p className="font-mono text-[11px] uppercase tracking-wide text-teal mb-3">Key points</p>
+            <ul className="space-y-3">
+              {result.keyPoints?.map((pt: string, i: number) => (
+                <li
+                  key={i}
+                  className="flex gap-3 text-ink leading-relaxed animate-rise-in"
+                  style={{ animationDelay: `${0.08 * i}s` }}
+                >
+                  <span className="mt-1.5 shrink-0 w-2 h-2 rounded-full bg-teal" aria-hidden="true" />
+                  {pt}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </main>
+  );
+              }
         {/* ---------------- Output ---------------- */}
         {result && (
           <section
