@@ -22,7 +22,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "PlainSpeak AI — Jargon in. Plain English out.",
   description:
-    "Paste dense legal or medical text and get a clear, plain-English summary in seconds.",
+    "Turn dense legal, medical, or technical documents into clear, 6th-grade-level English — instantly.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
