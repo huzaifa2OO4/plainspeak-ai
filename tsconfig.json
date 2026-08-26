@@ -14,10 +14,14 @@
     "jsx": "react-jsx",
     "incremental": true,
     "plugins": [
-      {
-        "name": "next"
-      }
-    ],
+  {
+    "name": "next"
+  }
+],
+"types": ["node", "@testing-library/jest-dom"],
+"paths": {
+  "@/*": ["./*"]
+},
     "paths": {
       "@/*": ["./*"]
     }
