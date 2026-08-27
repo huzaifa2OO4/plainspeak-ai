@@ -1,192 +1,278 @@
-'use client';
-import { useEffect, useState } from 'react';
+"use client";
 
-const DEMO_PAIRS = [
-  {
-    jargon: 'The lessee shall indemnify the lessor against any and all liabilities arising hereunder.',
-    plain: 'The renter has to cover any costs if something goes wrong.',
-  },
-  {
-    jargon: 'Patient presents with idiopathic paroxysmal tachycardia, otherwise asymptomatic.',
-    plain: "The patient's heart randomly races, but they feel fine otherwise.",
-  },
-  {
-    jargon: 'Failure to remit payment within the stipulated timeframe shall constitute default.',
-    plain: "If you don't pay on time, you've broken the agreement.",
-  },
-];
+import { useState } from "react";
+
+interface SimplifyResult {
+  summary: string;
+  keyPoints?: string[];
+}
 
 export default function Home() {
-  const [text, setText] = useState('');
-  const [result, setResult] = useState<any>(null);
+  const [text, setText] = useState("");
+  const [result, setResult] = useState<SimplifyResult | null>(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [demoIndex, setDemoIndex] = useState(0);
+  const [error, setError] = useState("");
 
-  useEffect(() => {
-    const id = setInterval(() => {
-      setDemoIndex((i) => (i + 1) % DEMO_PAIRS.length);
-    }, 4200);
-    return () => clearInterval(id);
-  }, []);
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!text.trim()) return setError('Please enter some text.');
+
+    if (!text.trim()) {
+      setError("Please enter some text first.");
+      return;
+    }
 
     setLoading(true);
-    setError('');
+    setError("");
     setResult(null);
 
     try {
-      const res = await fetch('/api/simplify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ documentText: text }),
+      const res = await fetch("/api/simplify", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          documentText: text,
+        }),
       });
 
-      if (!res.ok) throw new Error('Failed to process document.');
-      setResult(await res.json());
-    } catch (err) {
-      setError('System error: The AI service is currently unavailable. Please try again.');
+      if (!res.ok) {
+        throw new Error("Failed to process document.");
+      }
+
+      const data: SimplifyResult = await res.json();
+      setResult(data);
+    } catch {
+      setError(
+        "The AI service is currently unavailable. Please try again."
+      );
     } finally {
       setLoading(false);
     }
   };
 
-  const demo = DEMO_PAIRS[demoIndex];
+  const wordCount = text.trim()
+    ? text.trim().split(/\s+/).filter(Boolean).length
+    : 0;
 
   return (
-    <main className="flex-1">
-      {/* ---------- Header ---------- */}
-      <header className="max-w-3xl mx-auto px-6 pt-10 pb-4 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="pulse-dot" aria-hidden="true" />
-          <span className="font-mono-label text-xs tracking-widest text-[var(--text-muted)] uppercase">
-            PlainSpeak AI
-          </span>
-        </div>
-        <span className="font-mono-label text-xs text-[var(--text-muted)]">
-          jargon → plain english
-        </span>
-      </header>
-
-      {/* ---------- Hero ---------- */}
-      <section className="max-w-3xl mx-auto px-6 pt-6 pb-14">
-        <h1 className="font-display text-[2.75rem] leading-[1.05] sm:text-6xl sm:leading-[1.03] font-semibold reveal-up">
-          Dense text, meet its
-          <br />
-          <span className="marker">plain-spoken twin</span>.
-        </h1>
-        <p className="mt-6 max-w-xl text-lg text-[var(--text-muted)] reveal-up stagger-1">
-          Paste contracts, consent forms, or clinical notes. Get back a summary
-          a sixth grader could follow — no legal or medical degree required.
-        </p>
-
-        {/* Live decode demo */}
-        <div className="mt-10 reveal-up stagger-2">
-          <div className="rounded-2xl border border-[var(--ink-line)] bg-[var(--ink-soft)]/60 p-5 sm:p-6">
-            <p
-              key={`j-${demoIndex}`}
-              className="font-mono-label text-sm sm:text-[0.95rem] text-[var(--text-muted)] demo-fade-enter"
-            >
-              {demo.jargon}
-            </p>
-            <div className="my-3 flex items-center gap-3">
-              <span className="h-px flex-1 bg-[var(--ink-line)]" />
-              <span className="text-xs font-mono-label text-[var(--teal)]">becomes</span>
-              <span className="h-px flex-1 bg-[var(--ink-line)]" />
+    <main className="site-shell">
+      {/* Navigation */}
+      <header className="navbar">
+        <div className="nav-inner">
+          <div className="brand">
+            <div className="brand-mark" aria-hidden="true">
+              <span />
+              <span />
+              <span />
             </div>
-            <p
-              key={`p-${demoIndex}`}
-              className="text-base sm:text-lg text-[var(--text)] demo-fade-enter"
-            >
-              {demo.plain}
-            </p>
+
+            <div>
+              <div className="brand-name">PlainSpeak</div>
+              <div className="brand-subtitle">AI</div>
+            </div>
+          </div>
+
+          <div className="nav-pill">
+            <span className="status-dot" />
+            AI clarity engine
           </div>
         </div>
+      </header>
+
+      {/* Hero */}
+      <section className="hero">
+        <div className="eyebrow">
+          <span className="eyebrow-line" />
+          <span>AI-powered clarity</span>
+          <span className="eyebrow-line" />
+        </div>
+
+        <h1 className="hero-title">
+          PlainSpeak <span className="hero-highlight">AI</span>
+        </h1>
+
+        <p className="hero-description">
+          Paste complex jargon below to translate it into{" "}
+          <strong>plain 6th-grade English.</strong>
+        </p>
       </section>
 
-      {/* ---------- Form ---------- */}
-      <section className="max-w-3xl mx-auto px-6 pb-16">
-        <form onSubmit={handleSubmit} className="paper-card p-6 sm:p-8 reveal-up stagger-3">
-          <label htmlFor="docText" className="block font-display text-xl font-medium mb-3">
-            Paste your document
-          </label>
+      {/* Input */}
+      <section className="workspace-section">
+        <div className="workspace-heading">
+          <div>
+            <div className="section-kicker">01 / INPUT</div>
+            <h2>Make it simple.</h2>
+          </div>
+
+          <p>
+            Paste contracts, reports, consent forms,
+            <br className="desktop-break" />
+            or anything difficult to understand.
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="workspace">
+          <div className="workspace-toolbar">
+            <div className="toolbar-left">
+              <span className="toolbar-icon">✦</span>
+              <span>Document</span>
+            </div>
+
+            <div className="toolbar-right">
+              <span>{wordCount} words</span>
+              <span className="toolbar-divider" />
+              <span>{text.length} characters</span>
+            </div>
+          </div>
+
           <textarea
             id="docText"
-            className="textarea-field w-full p-4 rounded-xl mb-4 text-[var(--text-on-paper)] placeholder:text-black/35"
-            rows={7}
             value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Paste legal or medical text here…"
-            aria-invalid={!!error}
+            onChange={(e) => {
+              setText(e.target.value);
+
+              if (error) {
+                setError("");
+              }
+            }}
+            className="main-textarea"
+            placeholder="Paste your complex legal, medical, or technical text here..."
+            aria-label="Text to simplify"
+            aria-invalid={Boolean(error)}
           />
 
-          {error && (
-            <p
-              className="error-banner text-[var(--coral)] mb-4 px-4 py-3 rounded-lg text-sm"
-              role="alert"
-            >
-              {error}
-            </p>
-          )}
+          <div className="workspace-bottom">
+            <div className="input-hint">
+              <span className="keyboard-key">⌘</span>
+              <span>Paste your text</span>
+            </div>
 
-          <div className="flex items-center gap-4">
             <button
               type="submit"
               disabled={loading}
-              className="btn-primary px-7 py-3"
-              aria-live="polite"
+              className="simplify-button"
             >
-              {loading ? 'Translating…' : 'Simplify document'}
+              {loading ? (
+                <>
+                  <span className="button-spinner" />
+                  Simplifying...
+                </>
+              ) : (
+                <>
+                  Simplify
+                  <span className="button-arrow">→</span>
+                </>
+              )}
             </button>
-            {loading && (
-              <span className="loading-track h-1.5 flex-1 rounded-full max-w-[10rem]" />
-            )}
           </div>
+
+          {loading && (
+            <div className="progress-bar" aria-hidden="true">
+              <div className="progress-glow" />
+            </div>
+          )}
+
+          {error && (
+            <div className="error-message" role="alert">
+              <span className="error-icon">!</span>
+              <span>{error}</span>
+            </div>
+          )}
         </form>
+
+        <div className="trust-row">
+          <div>
+            <span className="trust-icon">✦</span>
+            AI-powered
+          </div>
+
+          <div>
+            <span className="trust-icon">◌</span>
+            Clear & concise
+          </div>
+
+          <div>
+            <span className="trust-icon">↗</span>
+            Results in seconds
+          </div>
+        </div>
       </section>
 
-      {/* ---------- Results ---------- */}
+      {/* Results */}
       {result && (
-        <section
-          aria-label="Results"
-          className="max-w-3xl mx-auto px-6 pb-24 -mt-4"
-        >
-          <div className="paper-card p-6 sm:p-8 reveal-up">
-            <span className="font-mono-label text-xs tracking-widest uppercase text-[var(--teal)]">
-              Translated
-            </span>
-            <h2 className="font-display text-2xl font-semibold mt-2 mb-3">Summary</h2>
-            <p className="mb-6 leading-relaxed text-[var(--text-on-paper)]/90">
-              {result.summary}
-            </p>
+        <section className="results-section" aria-label="Simplified result">
+          <div className="results-heading">
+            <div>
+              <div className="section-kicker">02 / RESULT</div>
+              <h2>Here&apos;s what it means.</h2>
+            </div>
 
-            {result.keyPoints?.length > 0 && (
-              <>
-                <h2 className="font-display text-2xl font-semibold mb-4">Key points</h2>
-                <ul className="space-y-3">
-                  {result.keyPoints.map((pt: string, i: number) => (
-                    <li
-                      key={i}
-                      className="keypoint stagger-1"
-                      style={{ animationDelay: `${0.08 * i}s` }}
-                    >
-                      {pt}
-                    </li>
+            <div className="result-badge">
+              <span className="result-check">✓</span>
+              Simplified
+            </div>
+          </div>
+
+          <div className="result-card">
+            <div className="result-card-top">
+              <span className="result-label">PLAIN ENGLISH</span>
+              <span className="result-spark">✦</span>
+            </div>
+
+            <p className="summary">{result.summary}</p>
+
+            {result.keyPoints && result.keyPoints.length > 0 && (
+              <div className="key-points">
+                <div className="key-points-title">
+                  <span />
+                  Key points
+                </div>
+
+                <div className="points-list">
+                  {result.keyPoints.map((point, index) => (
+                    <div key={index} className="point">
+                      <span className="point-number">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+
+                      <span>{point}</span>
+                    </div>
                   ))}
-                </ul>
-              </>
+                </div>
+              </div>
             )}
+          </div>
+
+          <div className="result-note">
+            <span>ⓘ</span>
+            <span>
+              PlainSpeak simplifies language for easier understanding.
+              Always verify important legal or medical decisions with a
+              qualified professional.
+            </span>
           </div>
         </section>
       )}
 
-      <footer className="max-w-3xl mx-auto px-6 pb-10">
-        <p className="font-mono-label text-xs text-[var(--text-muted)]">
-          plainspeak — clarity, on demand.
-        </p>
+      {/* Footer */}
+      <footer className="footer">
+        <div className="footer-brand">
+          <div className="footer-mark" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+
+          <span>PlainSpeak AI</span>
+        </div>
+
+        <span className="footer-copy">
+          Making complicated things easier to understand.
+        </span>
+
+        <span className="footer-year">© 2026</span>
       </footer>
     </main>
   );
